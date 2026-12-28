@@ -60,6 +60,8 @@
 
 ### 2. 导入自建数据集训练
 
+![导入自建数据集训练演示](assets/custom-training.gif)
+
 点击 **＋ 新建训练** → 选择 **SoluBat Hybrid** 或 **SoluBat Tiny** → 数据方案选择 **导入自建数据集（上传 CSV / TSV）**，按如下格式上传（弹窗内可直接下载模板）：
 
 ```csv

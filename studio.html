@@ -33,35 +33,35 @@ nav button[aria-pressed=true]{color:var(--green);border-color:var(--green)}
 #device.off:before{background:#c66030}
 #exit,#langToggle{padding:5px 10px;font-size:12px;font-weight:600}
 #langToggle{background:#f5f8fb;color:var(--ink)}
-main{padding:24px 0 54px}
+main{padding:18px 0 36px}
 h1,h2,h3,p{margin:0}
-h1{font-size:24px;letter-spacing:-.5px}
+h1{font-size:23px;letter-spacing:-.5px}
 h2{font-size:16px;font-weight:700}
 small,label,p{color:var(--mute);font-size:13px}
 .primary{display:inline-flex;align-items:center;justify-content:center;gap:7px;background:linear-gradient(135deg,#008c7a,#006c60);color:#fff;border:0;font-weight:650;padding:10px 18px;box-shadow:0 4px 12px #007d702b}
 .primary:hover:not(:disabled){background:linear-gradient(135deg,#007566,#00584e)}
 .danger,#error{color:#b43225}
 #error:not(:empty){background:#fff1ed;padding:10px 14px;margin-bottom:14px;border-radius:10px;border:1px solid #f7cfc8}
-section,dialog{background:#fff;border:1px solid var(--line);box-shadow:0 2px 10px #172b4d08;border-radius:15px;padding:20px 22px;min-width:0}
+section,dialog{background:#fff;border:1px solid var(--line);box-shadow:0 2px 10px #172b4d08;border-radius:15px;padding:18px 20px;min-width:0}
 
 /* Hero Banner & Highlight KPIs */
-.hero{background:linear-gradient(135deg,#0f2a37 0%,#12434c 55%,#0c625b 100%);color:#fff;border:0;padding:24px 26px;margin:18px 0;position:relative;overflow:hidden;box-shadow:0 10px 28px #0f2a3724}
+.hero{background:linear-gradient(135deg,#0f2a37 0%,#12434c 55%,#0c625b 100%);color:#fff;border:0;padding:20px 24px;margin:14px 0;position:relative;overflow:hidden;box-shadow:0 10px 28px #0f2a3724}
 .hero:after{content:"";position:absolute;right:-60px;top:-60px;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle,#2dd4bf2e,transparent 70%);pointer-events:none}
 .hero-top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
-.hero h2{font-size:21px;font-weight:750;letter-spacing:-.4px;color:#fff}
-.hero .sub{color:#b9d8d5;font-size:13px;margin-top:4px}
-.badges{gap:8px;flex-wrap:wrap;margin-top:10px}
+.hero h2{font-size:20px;font-weight:750;letter-spacing:-.4px;color:#fff}
+.hero .sub{color:#b9d8d5;font-size:13px;margin-top:3px}
+.badges{gap:8px;flex-wrap:wrap;margin-top:8px}
 .badge{font-size:12px;padding:3px 10px;border-radius:99px;background:#ffffff1a;color:#e6fffb;border:1px solid #ffffff26;font-weight:500}
 .badge.star{background:#10b98133;border-color:#34d39966;color:#a7f3d0;font-weight:650}
-.kpi-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:20px}
-.kpi{background:#ffffff12;backdrop-filter:blur(6px);border:1px solid #ffffff22;border-radius:13px;padding:15px 17px;transition:transform .15s ease,background .15s ease}
+.kpi-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:15px}
+.kpi{background:#ffffff12;backdrop-filter:blur(6px);border:1px solid #ffffff22;border-radius:12px;padding:13px 15px;transition:transform .15s ease,background .15s ease}
 .kpi:hover{transform:translateY(-2px);background:#ffffff1a}
 .kpi.featured{background:linear-gradient(145deg,#10b9812e,#0d948838);border-color:#5eead466}
 .kpi-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .kpi-label{font-size:12px;color:#cbe5e2;font-weight:600;letter-spacing:.2px}
 .kpi-tag{font-size:11px;padding:2px 8px;border-radius:99px;background:#34d39930;color:#a7f3d0;font-weight:650;white-space:nowrap}
-.kpi-val{font-size:32px;font-weight:800;letter-spacing:-1px;line-height:1.15;margin:8px 0 6px;color:#fff}
-.kpi-note{font-size:12px;color:#b2d4d0;line-height:1.4}
+.kpi-val{font-size:30px;font-weight:800;letter-spacing:-1px;line-height:1.12;margin:6px 0 4px;color:#fff}
+.kpi-note{font-size:12px;color:#b2d4d0;line-height:1.35}
 
 /* Task switcher */
 .switch{margin:0 0 18px;gap:14px;padding:14px 18px}
@@ -87,8 +87,8 @@ section,dialog{background:#fff;border:1px solid var(--line);box-shadow:0 2px 10p
 #tip{position:absolute;pointer-events:none;top:10px;color:#fff;background:#142334ee;white-space:pre;border-radius:8px;padding:9px 12px;font-size:12px;line-height:1.75;box-shadow:0 6px 16px #00000028}
 #split{font-size:13px;padding:6px 10px}
 #protocol{font-size:12px;margin:6px 0 12px}
-.score{padding:12px 0;border-top:1px solid #edf1f6}
-.score .row{margin-bottom:6px;font-size:13px;font-weight:650}
+.score{padding:9px 0;border-top:1px solid #edf1f6}
+.score .row{margin-bottom:4px;font-size:13px;font-weight:650}
 .barline{display:grid;grid-template-columns:78px 1fr 62px;text-align:right;gap:8px;align-items:center;font-size:13px;margin-top:4px}
 .barline .who{font-size:12px;color:var(--green);text-align:left;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .barline.ref .who{color:var(--purple)}
@@ -713,8 +713,8 @@ function drawFoldChart(canvas, folds){
   ctx.save();
   ctx.strokeStyle = "#7353d6aa"; ctx.setLineDash([4,4]); ctx.lineWidth = 1.4;
   ctx.beginPath(); ctx.moveTo(padL, y(mean)); ctx.lineTo(w - padR, y(mean)); ctx.stroke();
-  ctx.fillStyle = "#6d48d6"; ctx.textAlign = "left";
-  ctx.fillText(t.meanLine((mean*100).toFixed(2) + "%"), padL + 6, y(mean) - 5);
+  ctx.fillStyle = "#6d48d6"; ctx.textAlign = "center";
+  ctx.fillText(t.meanLine((mean*100).toFixed(2) + "%"), padL + plotW * 0.5, y(mean) - 6);
   ctx.restore();
 
   const maxV = Math.max(...folds);

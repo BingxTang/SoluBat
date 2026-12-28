@@ -60,6 +60,8 @@ In the browser (`http://127.0.0.1:8765`):
 
 ### 2. Custom Dataset Training
 
+![Custom Dataset Training Demo](assets/custom-training.gif)
+
 Click **+ New Training** → choose **SoluBat Hybrid** or **SoluBat Tiny** → select **Custom Dataset (Upload CSV / TSV)** and upload a file in the following format (template downloadable in UI):
 
 ```csv
