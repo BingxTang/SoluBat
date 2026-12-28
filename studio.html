@@ -1,0 +1,1136 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SoluBat · Workbench</title>
+<style>
+*{box-sizing:border-box}
+:root{
+  --ink:#142334;--mute:#5d7084;--line:#e2e8f0;--bg:#f3f6fa;
+  --green:#007d70;--green-d:#005f55;--green-soft:#e8f6f3;
+  --purple:#7353d6;--a:#009681;--b:#8363de;--gold:#d97706;
+}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 "Segoe UI","Microsoft Yahei",sans-serif;font-variant-numeric:tabular-nums}
+header{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:10}
+main,.top{width:min(1260px,93%);margin:auto}
+.row,.top,nav,.tools,.logo,.legend,.switch,.tabs,.group,.badges{display:flex;align-items:center;gap:12px}
+.row,.top{justify-content:space-between;flex-wrap:wrap}
+.top{min-height:66px}
+.logo{font-size:21px;letter-spacing:-.6px;font-weight:750;gap:9px}
+.logo em{font-style:normal;color:var(--green);font-weight:500}
+.mark{display:flex;align-items:center;justify-content:center;gap:3px;width:34px;height:34px;background:linear-gradient(135deg,#009681,#006b5f);border-radius:10px;transform:rotate(-6deg);box-shadow:0 3px 10px #007d7033}
+.mark i{width:3px;height:11px;border-radius:3px;background:#fff;transform:rotate(25deg)}
+.mark i:nth-child(2){height:21px}.mark i:last-child{height:15px}
+button,select,input,textarea{color:inherit;font:inherit;background:#fff;border:1px solid #d5dfe9;border-radius:9px;padding:8px 13px;min-width:0;max-width:100%}
+button,select{cursor:pointer}
+button:hover:not(:disabled){background:#edf5f4;border-color:#b8d7d3}button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid #9fdcd4;outline-offset:2px}
+nav{align-self:stretch;gap:26px;margin-left:34px}
+nav button{border:0;border-bottom:3px solid transparent;background:transparent;border-radius:0;color:var(--mute);padding:0 2px;height:100%;font-weight:650}
+nav button[aria-pressed=true]{color:var(--green);border-color:var(--green)}
+.tools{font-size:12px;color:var(--mute);margin-left:auto;gap:10px}
+#device:before,.dot{content:"";display:inline-block;background:var(--a);width:8px;height:8px;border-radius:50%;margin-right:7px}
+#device.off:before{background:#c66030}
+#exit,#langToggle{padding:5px 10px;font-size:12px;font-weight:600}
+#langToggle{background:#f5f8fb;color:var(--ink)}
+main{padding:24px 0 54px}
+h1,h2,h3,p{margin:0}
+h1{font-size:24px;letter-spacing:-.5px}
+h2{font-size:16px;font-weight:700}
+small,label,p{color:var(--mute);font-size:13px}
+.primary{display:inline-flex;align-items:center;justify-content:center;gap:7px;background:linear-gradient(135deg,#008c7a,#006c60);color:#fff;border:0;font-weight:650;padding:10px 18px;box-shadow:0 4px 12px #007d702b}
+.primary:hover:not(:disabled){background:linear-gradient(135deg,#007566,#00584e)}
+.danger,#error{color:#b43225}
+#error:not(:empty){background:#fff1ed;padding:10px 14px;margin-bottom:14px;border-radius:10px;border:1px solid #f7cfc8}
+section,dialog{background:#fff;border:1px solid var(--line);box-shadow:0 2px 10px #172b4d08;border-radius:15px;padding:20px 22px;min-width:0}
+
+/* Hero Banner & Highlight KPIs */
+.hero{background:linear-gradient(135deg,#0f2a37 0%,#12434c 55%,#0c625b 100%);color:#fff;border:0;padding:24px 26px;margin:18px 0;position:relative;overflow:hidden;box-shadow:0 10px 28px #0f2a3724}
+.hero:after{content:"";position:absolute;right:-60px;top:-60px;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle,#2dd4bf2e,transparent 70%);pointer-events:none}
+.hero-top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+.hero h2{font-size:21px;font-weight:750;letter-spacing:-.4px;color:#fff}
+.hero .sub{color:#b9d8d5;font-size:13px;margin-top:4px}
+.badges{gap:8px;flex-wrap:wrap;margin-top:10px}
+.badge{font-size:12px;padding:3px 10px;border-radius:99px;background:#ffffff1a;color:#e6fffb;border:1px solid #ffffff26;font-weight:500}
+.badge.star{background:#10b98133;border-color:#34d39966;color:#a7f3d0;font-weight:650}
+.kpi-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:20px}
+.kpi{background:#ffffff12;backdrop-filter:blur(6px);border:1px solid #ffffff22;border-radius:13px;padding:15px 17px;transition:transform .15s ease,background .15s ease}
+.kpi:hover{transform:translateY(-2px);background:#ffffff1a}
+.kpi.featured{background:linear-gradient(145deg,#10b9812e,#0d948838);border-color:#5eead466}
+.kpi-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.kpi-label{font-size:12px;color:#cbe5e2;font-weight:600;letter-spacing:.2px}
+.kpi-tag{font-size:11px;padding:2px 8px;border-radius:99px;background:#34d39930;color:#a7f3d0;font-weight:650;white-space:nowrap}
+.kpi-val{font-size:32px;font-weight:800;letter-spacing:-1px;line-height:1.15;margin:8px 0 6px;color:#fff}
+.kpi-note{font-size:12px;color:#b2d4d0;line-height:1.4}
+
+/* Task switcher */
+.switch{margin:0 0 18px;gap:14px;padding:14px 18px}
+.choice{flex:1;min-width:0}
+.choice select{border:0;font-size:15px;font-weight:650;padding:2px 0;margin:0;width:100%;background:transparent}
+.choice .row{gap:6px}
+.choice small{display:block;margin-top:2px}
+.dot.alt{background:var(--b)}
+#swap{font-size:18px;color:#486173;padding:3px 10px;background:#f7f9fb}
+.pill{font-size:12px;background:var(--green-soft);padding:2px 9px;color:var(--green-d);border-radius:20px;font-weight:600}
+#sync{font-size:12px;color:var(--mute)}
+
+/* Main content grid */
+.grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:18px;margin-bottom:18px}
+.tabs{padding:3px;gap:2px;background:#eef2f7;border-radius:8px}
+.tabs button{border:0;font-size:12px;padding:5px 11px;color:#586a7e;background:transparent;border-radius:6px}
+.tabs button[aria-pressed=true]{background:#fff;box-shadow:0 1px 4px #1b36551c;color:#113a3d;font-weight:650}
+.legend{font-size:12px;color:#52657b;flex-wrap:wrap;gap:16px;margin:10px 0 4px}
+.legend b{display:inline-block;width:15px;border-top:3px solid var(--a);vertical-align:middle;margin-right:6px}
+.legend .other b{border-top:3px dashed var(--b)}
+.plot{position:relative;margin-top:6px}
+#chart{width:100%;height:245px;display:block;touch-action:pan-y}
+#tip{position:absolute;pointer-events:none;top:10px;color:#fff;background:#142334ee;white-space:pre;border-radius:8px;padding:9px 12px;font-size:12px;line-height:1.75;box-shadow:0 6px 16px #00000028}
+#split{font-size:13px;padding:6px 10px}
+#protocol{font-size:12px;margin:6px 0 12px}
+.score{padding:12px 0;border-top:1px solid #edf1f6}
+.score .row{margin-bottom:6px;font-size:13px;font-weight:650}
+.barline{display:grid;grid-template-columns:78px 1fr 62px;text-align:right;gap:8px;align-items:center;font-size:13px;margin-top:4px}
+.barline .who{font-size:12px;color:var(--green);text-align:left;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.barline.ref .who{color:var(--purple)}
+.track{background:#eef2f6;height:8px;border-radius:99px;overflow:hidden}
+.bar,#progress{background:linear-gradient(90deg,#00a68c,#007d70);height:100%;border-radius:99px}
+.barline.ref .bar{background:linear-gradient(90deg,#9b7ef0,#7353d6)}
+.up{color:#007a63;font-weight:700}.down{color:#c04d2b;font-weight:700}
+#live{margin-bottom:16px}
+#live .track{margin-top:10px}
+.table{overflow:auto;margin-top:10px}
+table{width:100%;border-collapse:collapse;text-align:right;white-space:nowrap}
+td,th{padding:10px 12px;border-bottom:1px solid #edf1f6;font-size:13px}
+th{background:#f7f9fc;color:#5e7083;font-weight:600}td:first-child,th:first-child{text-align:left}
+tr.current{background:#edf9f6;color:#006354;font-weight:600}
+
+/* Predict view */
+.mini-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:16px 0 20px}
+.mini-kpi{background:#f6f9fc;border:1px solid #e3ebf2;border-radius:11px;padding:12px 14px}
+.mini-kpi small{display:block;font-size:12px;color:var(--mute)}
+.mini-kpi strong{display:block;font-size:21px;color:var(--green-d);margin-top:3px}
+dialog{width:min(520px,94vw);padding:24px;color:inherit}
+dialog::backdrop{background:#14263d55;backdrop-filter:blur(3px)}
+dialog form{margin-top:18px}
+.custom-box{background:#f6f9fc;border:1px dashed #b9cadb;border-radius:11px;padding:12px 14px;margin:0 0 14px}
+.custom-box pre{margin:8px 0;padding:8px 10px;background:#fff;border:1px solid #e2e8f0;border-radius:7px;font:12px/1.55 Consolas,monospace;color:#1e293b;overflow:auto}
+.custom-box .row{gap:8px;margin-top:6px}
+.custom-box input[type=file]{padding:6px;font-size:13px;background:#fff}
+.custom-status{font-size:12px;color:var(--green-d);font-weight:600;margin-top:6px}
+.btn-sm{padding:5px 10px;font-size:12px}
+label{display:block;margin:0 0 14px}
+input,textarea,label select{display:block;width:100%;margin-top:6px;font-size:14px;color:var(--ink)}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+textarea{font:14px/1.7 Consolas,monospace;resize:vertical;min-height:190px}
+#start{width:100%;margin-top:16px}
+#predictView section{margin-top:16px}
+#predictView form{margin-top:12px}
+[hidden]{display:none!important}
+@media(max-width:980px){.kpi-grid,.mini-kpis{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}}
+@media(max-width:680px){main{padding-top:16px}.kpi-grid,.mini-kpis{grid-template-columns:1fr}.kpi-val{font-size:26px}nav{order:3;width:100%;margin:0;height:42px}.switch{flex-direction:column;align-items:stretch}#swap{align-self:center;transform:rotate(90deg)}}
+</style>
+
+<header><div class="top">
+  <div class="logo"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span><span>SoluBat</span></div>
+  <nav><button id="training" aria-pressed="true"></button><button id="predicting" aria-pressed="false"></button></nav>
+  <div class="tools">
+    <span id="device"></span>
+    <button id="langToggle" type="button" title="Switch language"></button>
+    <button hidden id="exit"></button>
+  </div>
+</div></header>
+
+<main>
+<div id="error" role="alert"></div>
+
+<div id="trainView">
+  <div class="row">
+    <div><h1 id="mainTitle"></h1><small id="mainSub"></small></div>
+    <div class="group"><span id="sync"></span><button class="primary" id="newRun"></button></div>
+  </div>
+
+  <!-- Highlight Hero KPI Panel -->
+  <section class="hero" id="heroPanel">
+    <div class="hero-top">
+      <div>
+        <h2 id="heroTitle"></h2>
+        <div class="sub" id="heroSub"></div>
+        <div class="badges" id="heroBadges"></div>
+      </div>
+      <div class="group">
+        <span id="stateA" class="pill"></span>
+      </div>
+    </div>
+    <div class="kpi-grid" id="heroKpis"></div>
+  </section>
+
+  <!-- Compact switcher (shown only when >= 2 runs exist) -->
+  <section class="switch" id="switchBar" hidden>
+    <div class="choice"><div class="row"><span><i class="dot"></i><span id="lblCurrent"></span></span></div>
+      <select id="run"></select><small id="detail"></small></div>
+    <button id="swap" title="Swap">⇄</button>
+    <div class="choice"><div class="row"><span><i class="dot alt"></i><span id="lblRef"></span></span><span id="stateB" class="pill"></span></div>
+      <select id="reference"></select><small id="detailB"></small></div>
+  </section>
+
+  <section id="live" hidden>
+    <div class="row"><span id="status" aria-live="polite"></span><button class="danger" id="stop"></button></div>
+    <small id="gpu"></small>
+    <div class="track"><div id="progress"></div></div>
+  </section>
+
+  <div class="grid">
+    <section>
+      <div class="row">
+        <h2 id="chartTitle"></h2>
+        <div class="tabs" id="metric">
+          <button data-key="auc" aria-pressed="true" id="tabAuc"></button>
+          <button data-key="mcc" aria-pressed="false" id="tabMcc"></button>
+          <button data-key="loss" aria-pressed="false" id="tabLoss"></button>
+        </div>
+      </div>
+      <div class="legend" id="chartLegend"><span><b></b><span id="legCur"></span></span><span class="other"><b></b><span id="legRef"></span></span></div>
+      <div class="plot"><canvas id="chart"></canvas><div id="tip" hidden></div></div>
+    </section>
+
+    <section>
+      <div class="row">
+        <h2 id="compareTitle"></h2>
+        <span id="splitBadge" class="pill" hidden></span>
+        <select id="split" hidden>
+          <option value="netsolp" id="optNesg"></option>
+          <option value="external" id="optExternal"></option>
+        </select>
+      </div>
+      <p id="splitSource" style="margin-top:4px"></p>
+      <p id="protocol"></p>
+      <div id="comparisons" aria-live="polite"></div>
+      <small id="checkpoint"></small>
+    </section>
+  </div>
+
+  <section id="detailCard">
+    <div class="row">
+      <h2 id="tableTitle"></h2>
+      <select id="tableRun" hidden>
+        <option value="current" id="optTableCur"></option>
+        <option value="reference" id="optTableRef"></option>
+      </select>
+    </div>
+    <div class="table">
+      <table>
+        <thead id="tableHead"></thead>
+        <tbody id="epochs"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <dialog id="config">
+    <div class="row"><h2 id="dlgTitle"></h2><button id="close" aria-label="Close">×</button></div>
+    <form id="train">
+      <label><span id="lblArch"></span><select name="architecture" id="architecture">
+        <option value="solubat_hybrid" id="optHybrid"></option>
+        <option value="tiny" id="optTiny"></option>
+      </select></label>
+      <label><span id="lblData"></span><select name="pretrain" id="dataPlan">
+        <option value="0" id="optPre0"></option>
+        <option value="1" id="optPre1"></option>
+        <option value="3" id="optPre3"></option>
+        <option value="custom" id="optCustom"></option>
+      </select></label>
+      <div class="custom-box" id="customBox" hidden>
+        <div class="row">
+          <strong style="font-size:13px" id="customTitle"></strong>
+          <button type="button" class="btn-sm" id="dlTemplate"></button>
+        </div>
+        <small id="customHint" style="display:block;margin-top:4px"></small>
+        <pre>id,sequence,label,split
+P001,MKTAYIAKQRQISFVKSHFSRQ,1,train
+P002,MVLSPADKTNVKAAWGKVGAHA,0,val
+P003,GLSDGEWQLVLNVWGKVEADIP,1,test</pre>
+        <input type="file" id="datasetFile" accept=".csv,.tsv,.txt">
+        <div class="custom-status" id="customStatus"></div>
+      </div>
+      <div class="pair">
+        <label><span id="lblEpochs"></span><input type="number" name="epochs" min="1" max="100" value="18" required></label>
+        <label><span id="lblBatch"></span><input type="number" name="batch" min="1" max="128" value="64" required></label>
+        <label><span id="lblLr"></span><input type="number" name="lr" min="0.00001" max="0.01" step="any" value="0.0006" required></label>
+        <label><span id="lblSeed"></span><input type="number" name="seed" min="0" max="2147483647" value="618" required></label>
+      </div>
+      <p id="dlgNote"></p>
+      <button id="start" class="primary"></button>
+    </form>
+    <p id="configError" role="alert"></p>
+  </dialog>
+</div>
+
+<div id="predictView" hidden>
+  <section>
+    <div class="row">
+      <div><h1 id="predTitle"></h1><small id="modelScores"></small></div>
+      <select id="model"></select>
+    </div>
+    <div class="mini-kpis" id="predictKpis"></div>
+    <form id="predict">
+      <div class="row" style="margin-bottom:8px">
+        <label for="sequence" style="margin:0"><span id="lblSeq"></span></label>
+        <div class="group" style="gap:8px">
+          <input type="file" id="seqFile" accept=".fasta,.fa,.faa,.txt,.csv,.tsv" hidden>
+          <button type="button" class="btn-sm" id="importSeqBtn"></button>
+          <button type="button" class="btn-sm" id="sampleSeqBtn"></button>
+        </div>
+      </div>
+      <div class="custom-status" id="seqFileStatus" style="margin:0 0 8px"></div>
+      <textarea id="sequence" required spellcheck="false" placeholder=">Protein_1&#10;MKTAYIAKQRQISFVKSHFSRQLEERLGLIEVQ..."></textarea>
+      <div style="margin-top:12px"><button class="primary" id="submit"></button></div>
+    </form>
+  </section>
+  <section hidden id="output">
+    <div class="row"><h2 id="outTitle"></h2><button id="download"></button></div>
+    <p id="summary" style="margin-top:4px"></p>
+    <div class="table">
+      <table>
+        <thead><tr id="predHead"></tr></thead>
+        <tbody id="predictions"></tbody>
+      </table>
+    </div>
+  </section>
+</div>
+</main>
+
+<script>
+const I18N = {
+  en: {
+    docTitle: "SoluBat · Workbench",
+    navTrain: "Overview",
+    navPredict: "Sequence Prediction",
+    connecting: "Connecting...",
+    disconnected: "Local server disconnected",
+    syncPaused: "Sync paused",
+    syncedAt: t => "Synced at " + t,
+    exit: "Shut down",
+    langBtn: "中文",
+    mainTitle: "SoluBat",
+    mainSub: "Bidirectional Mamba Protein Solubility Prediction",
+    newRun: "+ New Training",
+    lblCurrent: "Current Model",
+    lblRef: "Reference",
+    stop: "Stop Training",
+    tabAuc: "Val AUC", tabMcc: "Val MCC", tabLoss: "Loss",
+    legCur: "Current", legRef: "Reference",
+    compareTitle: "Test Set Benchmark",
+    optNesg: "NetSolP / NESG",
+    optExternal: "PaRSnIP (Dedup)",
+    optTableCur: "Current", optTableRef: "Reference",
+    dlgTitle: "New Training Run",
+    lblArch: "Architecture",
+    optHybrid: "SoluBat Hybrid (Bi-Mamba + ESM-2 650M + PP)",
+    optTiny: "SoluBat Tiny (Pure Sequence Bi-Mamba · 125K)",
+    lblData: "Dataset Plan",
+    optPre0: "NetSolP · 9,388 sequences",
+    optPre1: "Pretrain 1 epoch + Fine-tune",
+    optPre3: "Pretrain 3 epochs + Fine-tune",
+    optCustom: "Custom Dataset (Upload CSV / TSV)",
+    customTitle: "CSV / TSV Format Guide",
+    dlTemplate: "Download Template CSV",
+    customHint: "Required columns: sequence (A–Z, 1–2,000 aa) and label (1 = soluble, 0 = insoluble). Optional: id, split (train/val/test; auto 80/10/10 stratified split if omitted).",
+    customLoaded: (name, n, pos, neg) => `Loaded ${name}: ${n.toLocaleString()} rows (${pos} soluble / ${neg} insoluble)`,
+    customNeedFile: "Please select a CSV/TSV dataset file first",
+    splitCustom: name => `Custom Dataset · ${name || "Uploaded"}`,
+    optCustomTest: "Custom Test Set",
+    lblEpochs: "Max Epochs", lblBatch: "Max Batch Size", lblLr: "Learning Rate", lblSeed: "Random Seed",
+    dlgNote: "Checkpoint selected by fold 4 validation AUC; early stops after 5 epochs without improvement.",
+    startBtn: "Start Training",
+    predTitle: "Protein Solubility Prediction",
+    lblSeq: "Paste sequences in FASTA format or import a FASTA / CSV / TSV file (up to 256 sequences, max 2,000 residues each).",
+    importSeqBtn: "Import File",
+    sampleSeqBtn: "Load Example",
+    seqFileLoaded: (name, n) => `Loaded ${name} (${n} sequence${n>1?"s":""})`,
+    seqFileEmpty: "No valid sequences found in file",
+    submitBtn: "Run Prediction",
+    outTitle: "Prediction Results",
+    downloadBtn: "Download CSV",
+    predHead: ["Sequence", "Length", "Solubility Prob.", "Predicted Class"],
+    soluble: "1 · Soluble",
+    insoluble: "0 · Insoluble",
+    states: {starting:"Starting",training:"Training",evaluating:"Evaluating",stopped:"Stopped",completed:"Ready",failed:"Failed",interrupted:"Interrupted"},
+    noModels: "No models available",
+    noModelTitle: "No Model Found",
+    noModelSub: "Click New Training to start a run",
+    flagshipTitle: "5-Fold Ensemble",
+    heroSubMamba: "Bidirectional Mamba · SE-Gating · ESM-2 650M · 30-dim Physicochemical Properties",
+    badgesMamba: ["Bi-Mamba Core", "1.05M Params / Fold", "5-Fold Ensemble", "Max 2,000 aa"],
+    kpiAucLabel: "NESG ROC-AUC",
+    kpiAucTag: "NESG",
+    kpiAucNote: n => `${n.toLocaleString()} sequences`,
+    kpiPreLabel: "Precision",
+    kpiPreTag: "NESG",
+    kpiPreNote: thr => `Threshold ${thr}`,
+    kpiFoldLabel: "Peak Fold Val AUC",
+    kpiFoldTag: m => `Mean ${m}`,
+    kpiFoldNote: (f0, f4) => `Fold 0: ${f0} · Fold 4: ${f4}`,
+    kpiMccLabel: "MCC",
+    kpiMccTag: "NESG",
+    kpiMccNote: acc => `Accuracy ${acc}`,
+    foldChartTitle: "5-Fold Cross-Validation ROC-AUC",
+    histChartTitle: "Training Curve",
+    meanLine: m => `Mean ${m}`,
+    tipFold: (i, v, top) => `Fold ${i}\nVal ROC-AUC  ${v}${top ? "\nPeak Fold" : ""}`,
+    noCurve: "Curve will appear after epoch 1",
+    epochLabel: i => `Epoch ${i}`,
+    splitNesg: "NESG_testset.csv · NetSolP",
+    splitExt: "PaRSnIP Test_set.txt (Deduplicated)",
+    protocol: (n, ref) => `${n.toLocaleString()} sequences · vs ${ref}`,
+    waitingTest: "Waiting for evaluation",
+    paperRefNesg: "NetSolP",
+    paperRefExt: "PaRSnIP",
+    curWho: "SoluBat",
+    refWho: "Reference",
+    mLabels: {auc:"ROC-AUC", precision:"Precision", mcc:"MCC", accuracy:"Accuracy"},
+    ckptSingle: "Baseline values from published benchmarks.",
+    foldTableTitle: "5-Fold Cross-Validation",
+    foldTableHead: ["Fold", "Architecture", "Val ROC-AUC", "Checkpoint"],
+    bestSuffix: " · Peak",
+    histTableTitle: "Epoch History",
+    histTableHead: ["Epoch", "Stage", "Train Loss", "Val AUC", "Val MCC", "Accuracy", "Threshold", "Time"],
+    stagePre: "Pretrain", stageTrain: "Train",
+    predSub: name => `${name} · 5-Fold Ensemble`,
+    miniKpis: ["NESG ROC-AUC", "Precision", "MCC", "Threshold"],
+    predSummary: (name, thr, n) => `${name} · Threshold ${thr} · ${n} sequence(s)`,
+    confirmExit: "Shut down local server? Run Start-SoluBat.cmd to launch again.",
+    shutDownMsg: "Server stopped. Run Start-SoluBat.cmd to relaunch.",
+    reqFail: "Request failed"
+  },
+  zh: {
+    docTitle: "SoluBat · 实验工作台",
+    navTrain: "模型概览",
+    navPredict: "序列预测",
+    connecting: "正在连接本机…",
+    disconnected: "本机连接中断",
+    syncPaused: "同步暂停",
+    syncedAt: t => "同步于 " + t,
+    exit: "关闭服务",
+    langBtn: "EN",
+    mainTitle: "SoluBat",
+    mainSub: "双向 Mamba 蛋白质可溶性预测",
+    newRun: "＋ 新建训练",
+    lblCurrent: "当前模型",
+    lblRef: "对照任务",
+    stop: "停止训练",
+    tabAuc: "验证 AUC", tabMcc: "验证 MCC", tabLoss: "损失",
+    legCur: "当前模型", legRef: "对照基准",
+    compareTitle: "测试集对照",
+    optNesg: "NetSolP / NESG",
+    optExternal: "PaRSnIP（去重版）",
+    optTableCur: "当前模型", optTableRef: "对照任务",
+    dlgTitle: "新建训练",
+    lblArch: "模型架构",
+    optHybrid: "SoluBat Hybrid（Bi-Mamba + ESM-2 650M + 30维理化性质）",
+    optTiny: "SoluBat Tiny（纯序列轻量 Bi-Mamba · 12.5 万参数）",
+    lblData: "数据方案",
+    optPre0: "NetSolP · 9,388 条",
+    optPre1: "额外预训练 1 轮，再微调",
+    optPre3: "额外预训练 3 轮，再微调",
+    optCustom: "导入自建数据集（上传 CSV / TSV）",
+    customTitle: "自建数据集格式说明（CSV / TSV）",
+    dlTemplate: "下载模板 CSV",
+    customHint: "必需列：sequence（氨基酸序列，1–2,000 残基）和 label（1 = 可溶，0 = 难溶）。可选列：id、split（train/val/test；不填则自动 80/10/10 分层划分）。",
+    customLoaded: (name, n, pos, neg) => `已加载 ${name}：共 ${n.toLocaleString()} 条（可溶 ${pos} / 难溶 ${neg}）`,
+    customNeedFile: "请先选择一个 CSV 或 TSV 数据集文件",
+    splitCustom: name => `自建数据集 · ${name || "已导入"}`,
+    optCustomTest: "自建测试集",
+    lblEpochs: "最大训练轮数", lblBatch: "批大小上限", lblLr: "学习率", lblSeed: "随机种子",
+    dlgNote: "用 fold 4 的验证 AUC 选权重，连续 5 轮无提升时提前结束。",
+    startBtn: "开始训练",
+    predTitle: "蛋白质可溶性预测",
+    lblSeq: "粘贴 FASTA 序列或导入 FASTA / CSV / TSV 文件（每批最多 256 条，单条上限 2,000 残基）。",
+    importSeqBtn: "导入文件",
+    sampleSeqBtn: "填入示例",
+    seqFileLoaded: (name, n) => `已导入 ${name}（共 ${n} 条序列）`,
+    seqFileEmpty: "文件中未检测到有效序列",
+    submitBtn: "运行预测",
+    outTitle: "预测结果",
+    downloadBtn: "下载 CSV",
+    predHead: ["序列名", "长度", "可溶概率", "预测类别"],
+    soluble: "1 · 可溶",
+    insoluble: "0 · 难溶",
+    states: {starting:"启动中",training:"训练中",evaluating:"评测中",stopped:"已停止",completed:"就绪",failed:"失败",interrupted:"中断"},
+    noModels: "暂无可选模型",
+    noModelTitle: "暂无模型",
+    noModelSub: "请点击右上角新建训练",
+    flagshipTitle: "5 折集成",
+    heroSubMamba: "双向 Mamba · SE-Gating 门控融合 · ESM-2 650M · 30 维理化性质",
+    badgesMamba: ["Bi-Mamba 核心", "104.5 万参数 / 折", "5 折集成", "最长 2,000 残基"],
+    kpiAucLabel: "NESG ROC-AUC",
+    kpiAucTag: "NESG",
+    kpiAucNote: n => `${n.toLocaleString()} 条序列`,
+    kpiPreLabel: "精确率 Precision",
+    kpiPreTag: "NESG",
+    kpiPreNote: thr => `阈值 ${thr}`,
+    kpiFoldLabel: "单折最高验证 AUC",
+    kpiFoldTag: m => `均值 ${m}`,
+    kpiFoldNote: (f0, f4) => `Fold 0: ${f0} · Fold 4: ${f4}`,
+    kpiMccLabel: "MCC",
+    kpiMccTag: "NESG",
+    kpiMccNote: acc => `准确率 ${acc}`,
+    foldChartTitle: "5 折交叉验证 ROC-AUC",
+    histChartTitle: "训练曲线",
+    meanLine: m => `均值 ${m}`,
+    tipFold: (i, v, top) => `Fold ${i}\n验证 ROC-AUC  ${v}${top ? "\n最高折" : ""}`,
+    noCurve: "完成第一轮后显示训练曲线",
+    epochLabel: i => `第 ${i} 轮`,
+    splitNesg: "NESG_testset.csv · NetSolP",
+    splitExt: "PaRSnIP Test_set.txt（去重版）",
+    protocol: (n, ref) => `${n.toLocaleString()} 条序列 · 对比 ${ref}`,
+    waitingTest: "等待测试结果",
+    paperRefNesg: "NetSolP",
+    paperRefExt: "PaRSnIP",
+    curWho: "SoluBat",
+    refWho: "对照",
+    mLabels: {auc:"ROC-AUC", precision:"精确率 PRE", mcc:"MCC", accuracy:"准确率 ACC"},
+    ckptSingle: "对照值为公开基准结果。",
+    foldTableTitle: "5 折交叉验证明细",
+    foldTableHead: ["折数", "架构", "验证 ROC-AUC", "权重文件"],
+    bestSuffix: " · 最高",
+    histTableTitle: "逐轮训练明细",
+    histTableHead: ["轮次", "阶段", "训练损失", "验证 AUC", "验证 MCC", "准确率", "阈值", "用时"],
+    stagePre: "预训练", stageTrain: "训练",
+    predSub: name => `${name} · 5 折集成`,
+    miniKpis: ["NESG ROC-AUC", "精确率 Precision", "MCC", "阈值"],
+    predSummary: (name, thr, n) => `${name} · 阈值 ${thr} · 共 ${n} 条`,
+    confirmExit: "关闭本机服务？再次运行 Start-SoluBat.cmd 可重新打开。",
+    shutDownMsg: "再次运行 Start-SoluBat.cmd 即可打开。",
+    reqFail: "请求失败"
+  }
+};
+
+let lang = localStorage.getItem("solubat_lang") || "en";
+if(!I18N[lang]) lang = "en";
+const T = () => I18N[lang];
+
+const $ = id => document.getElementById(id);
+const fmt = x => x == null ? "—" : x.toFixed(3);
+const pct = x => x == null ? "—" : (100 * x).toFixed(2) + "%";
+const PAPER_BASELINE = {
+  netsolp: {auc:0.72, mcc:0.29, accuracy:0.71, precision:0.75, n:1322},
+  external: {auc:0.66, mcc:0.46, accuracy:0.73, precision:0.72, n:1995}
+};
+let data, current, reference, activeRun, prediction, pending = false, metric = "auc", hover = null, version = 0, lastSyncTime = "";
+
+function applyStaticLang(){
+  const t = T();
+  document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
+  document.title = t.docTitle;
+  $("training").textContent = t.navTrain;
+  $("predicting").textContent = t.navPredict;
+  $("langToggle").textContent = t.langBtn;
+  $("exit").textContent = t.exit;
+  $("mainTitle").textContent = t.mainTitle;
+  $("mainSub").textContent = t.mainSub;
+  $("newRun").textContent = t.newRun;
+  $("lblCurrent").textContent = t.lblCurrent;
+  $("lblRef").textContent = t.lblRef;
+  $("stop").textContent = t.stop;
+  $("tabAuc").textContent = t.tabAuc;
+  $("tabMcc").textContent = t.tabMcc;
+  $("tabLoss").textContent = t.tabLoss;
+  $("legCur").textContent = t.legCur;
+  $("legRef").textContent = t.legRef;
+  $("compareTitle").textContent = t.compareTitle;
+  $("optTableCur").textContent = t.optTableCur;
+  $("optTableRef").textContent = t.optTableRef;
+  $("dlgTitle").textContent = t.dlgTitle;
+  $("lblArch").textContent = t.lblArch;
+  $("optHybrid").textContent = t.optHybrid;
+  $("optTiny").textContent = t.optTiny;
+  $("lblData").textContent = t.lblData;
+  $("optPre0").textContent = t.optPre0;
+  $("optPre1").textContent = t.optPre1;
+  $("optPre3").textContent = t.optPre3;
+  $("optCustom").textContent = t.optCustom;
+  $("customTitle").textContent = t.customTitle;
+  $("dlTemplate").textContent = t.dlTemplate;
+  $("customHint").textContent = t.customHint;
+  $("lblEpochs").textContent = t.lblEpochs;
+  $("lblBatch").textContent = t.lblBatch;
+  $("lblLr").textContent = t.lblLr;
+  $("lblSeed").textContent = t.lblSeed;
+  $("dlgNote").textContent = t.dlgNote;
+  $("start").textContent = t.startBtn;
+  $("predTitle").textContent = t.predTitle;
+  $("lblSeq").textContent = t.lblSeq;
+  $("importSeqBtn").textContent = t.importSeqBtn;
+  $("sampleSeqBtn").textContent = t.sampleSeqBtn;
+  $("submit").textContent = t.submitBtn;
+  $("outTitle").textContent = t.outTitle;
+  $("download").textContent = t.downloadBtn;
+  $("predHead").innerHTML = t.predHead.map(h => `<th>${h}</th>`).join("");
+  if(!data) $("device").textContent = t.connecting;
+  if(lastSyncTime) $("sync").textContent = t.syncedAt(lastSyncTime);
+}
+
+$("langToggle").onclick = () => {
+  lang = lang === "en" ? "zh" : "en";
+  localStorage.setItem("solubat_lang", lang);
+  // Reset cached select signatures so option labels re-render in new language
+  for(const id of ["run","reference","model"]) $(id).dataset.items = "";
+  applyStaticLang();
+  render();
+  if(prediction && !$("output").hidden) renderPredictionTable();
+};
+
+async function api(action, body){
+  const options = body ? {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)} : {};
+  const response = await fetch("/api/"+action, options);
+  const result = await response.json();
+  if(!response.ok) throw Error(result.error || T().reqFail);
+  return result;
+}
+function showError(e){ $($("config").open ? "configError" : "error").textContent = e.message || T().disconnected; }
+function tab(predict){
+  $("trainView").hidden = predict;
+  $("predictView").hidden = !predict;
+  $("training").setAttribute("aria-pressed", !predict);
+  $("predicting").setAttribute("aria-pressed", predict);
+  $("error").textContent = "";
+  if(!predict) render();
+}
+$("training").onclick = () => tab(false);
+$("predicting").onclick = () => tab(true);
+
+function archLabel(a){
+  return (a === "solubat_mamba_esm650" || a === "solubat_hybrid") ? "SoluBat Hybrid" :
+         a === "esm150" ? "SoluBat ESM-2 150M" : "SoluBat Tiny";
+}
+function runTitle(run){
+  if(run.architecture === "solubat_mamba_esm650") return T().flagshipTitle;
+  return run.id.replace(/^(\d{4})(\d\d)(\d\d)-(\d\d)(\d\d)(\d\d)-(\d+)$/, "$1/$2/$3 $4:$5");
+}
+function choose(id, rows, preferred){
+  const select = $(id);
+  const sig = lang + "|" + rows.map(r => r.id + (r.architecture || "")).join("|");
+  if(select.dataset.items !== sig){
+    const opts = rows.map(r => new Option(archLabel(r.architecture) + " · " + runTitle(r), r.id));
+    select.replaceChildren(...(opts.length ? opts : [new Option(T().noModels, "")]));
+    select.dataset.items = sig;
+    select.disabled = !rows.length;
+  }
+  const sel = rows.find(r => r.id === preferred) || rows[0];
+  select.value = sel?.id || "";
+  return sel;
+}
+function line(body, cells, highlight=false){
+  const row = $(body).insertRow();
+  if(highlight) row.className = "current";
+  cells.forEach(v => row.insertCell().textContent = v);
+}
+
+function renderHero(run){
+  const t = T();
+  if(!run){
+    $("heroTitle").textContent = t.noModelTitle;
+    $("heroSub").textContent = t.noModelSub;
+    $("heroBadges").replaceChildren();
+    $("heroKpis").replaceChildren();
+    return;
+  }
+  $("heroTitle").textContent = archLabel(run.architecture);
+  const nesg = run.results?.netsolp;
+  const folds = run.fold_aucs || [];
+  const maxFold = folds.length ? Math.max(...folds) : run.best?.auc;
+  const meanFold = folds.length ? folds.reduce((a,b)=>a+b,0)/folds.length : run.best?.auc;
+
+  if(run.architecture === "solubat_mamba_esm650" || run.architecture === "solubat_hybrid"){
+    $("heroSub").textContent = t.heroSubMamba;
+    $("heroBadges").innerHTML = (run.folds > 1 ? t.badgesMamba : t.badgesMamba.filter((_,i)=>i!==2)).map(b => `<span class="badge">${b}</span>`).join("");
+  }else{
+    $("heroSub").textContent = run.id;
+    $("heroBadges").innerHTML = `<span class="badge">${run.precision || "FP32"}</span><span class="badge">Val AUC ${pct(run.best?.auc)}</span>`;
+  }
+
+  const cards = [
+    {
+      featured: true,
+      label: t.kpiAucLabel,
+      tag: nesg?.auc >= 0.75 ? t.kpiAucTag : "Test",
+      val: pct(nesg?.auc),
+      note: nesg ? t.kpiAucNote(nesg.n) : t.waitingTest
+    },
+    {
+      featured: true,
+      label: t.kpiPreLabel,
+      tag: nesg?.precision >= 0.79 ? t.kpiPreTag : "Precision",
+      val: pct(nesg?.precision ?? run.best?.precision),
+      note: t.kpiPreNote(fmt(nesg?.threshold ?? run.best?.threshold))
+    },
+    {
+      featured: false,
+      label: t.kpiFoldLabel,
+      tag: folds.length ? t.kpiFoldTag(pct(meanFold)) : "Val",
+      val: pct(maxFold),
+      note: folds.length ? t.kpiFoldNote((100*folds[0]).toFixed(2)+"%", (100*folds[4]).toFixed(2)+"%") : `Epoch ${run.best?.epoch ?? "—"}`
+    },
+    {
+      featured: false,
+      label: t.kpiMccLabel,
+      tag: t.kpiMccTag,
+      val: fmt(nesg?.mcc),
+      note: t.kpiMccNote(pct(nesg?.accuracy))
+    }
+  ];
+
+  $("heroKpis").innerHTML = cards.map(c => `
+    <div class="kpi ${c.featured ? "featured" : ""}">
+      <div class="kpi-head"><span class="kpi-label">${c.label}</span><span class="kpi-tag">${c.tag}</span></div>
+      <div class="kpi-val">${c.val}</div>
+      <div class="kpi-note">${c.note}</div>
+    </div>
+  `).join("");
+}
+
+function drawFoldChart(canvas, folds){
+  const t = T();
+  const w = canvas.clientWidth; if(!w) return;
+  const ctx = canvas.getContext("2d"), ratio = devicePixelRatio || 1;
+  canvas.width = w * ratio; canvas.height = 245 * ratio; ctx.scale(ratio, ratio);
+  const tip = $("tip"); tip.hidden = true;
+
+  const low = 0.68, high = 0.85;
+  const padL = 46, padR = 20, padT = 22, padB = 34;
+  const plotW = w - padL - padR, plotH = 245 - padT - padB;
+  const y = v => padT + (high - v) / (high - low) * plotH;
+
+  ctx.font = "12px Segoe UI, sans-serif";
+  for(let v = 0.70; v <= 0.851; v += 0.05){
+    ctx.fillStyle = "#64748b";
+    ctx.textAlign = "right";
+    ctx.fillText((v*100).toFixed(0) + "%", padL - 8, y(v) + 4);
+    ctx.fillStyle = "#e8eef4";
+    ctx.fillRect(padL, y(v), plotW, 1);
+  }
+
+  const mean = folds.reduce((a,b)=>a+b,0) / folds.length;
+  ctx.save();
+  ctx.strokeStyle = "#7353d6aa"; ctx.setLineDash([4,4]); ctx.lineWidth = 1.4;
+  ctx.beginPath(); ctx.moveTo(padL, y(mean)); ctx.lineTo(w - padR, y(mean)); ctx.stroke();
+  ctx.fillStyle = "#6d48d6"; ctx.textAlign = "left";
+  ctx.fillText(t.meanLine((mean*100).toFixed(2) + "%"), padL + 6, y(mean) - 5);
+  ctx.restore();
+
+  const maxV = Math.max(...folds);
+  const slot = plotW / folds.length;
+  const barW = Math.min(62, slot * 0.52);
+
+  folds.forEach((v, i) => {
+    const cx = padL + slot * (i + 0.5);
+    const x = cx - barW / 2;
+    const top = y(v);
+    const h = y(low) - top;
+    const isTop = v >= 0.80;
+    const grad = ctx.createLinearGradient(0, top, 0, y(low));
+    if(isTop){ grad.addColorStop(0, "#00a88f"); grad.addColorStop(1, "#007466"); }
+    else{ grad.addColorStop(0, "#38b2a6"); grad.addColorStop(1, "#1e8078"); }
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.roundRect(x, top, barW, Math.max(4, h), [8, 8, 2, 2]);
+    ctx.fill();
+
+    ctx.fillStyle = isTop ? "#00695b" : "#334155";
+    ctx.font = isTop ? "bold 13px Segoe UI, sans-serif" : "600 12px Segoe UI, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText((v * 100).toFixed(2) + "%", cx, top - 7);
+
+    ctx.fillStyle = "#475569";
+    ctx.font = "12px Segoe UI, sans-serif";
+    ctx.fillText("Fold " + i, cx, 245 - 12);
+  });
+
+  if(hover !== null && hover >= padL && hover <= w - padR){
+    const idx = Math.min(folds.length - 1, Math.max(0, Math.floor((hover - padL) / slot)));
+    tip.textContent = t.tipFold(idx, (folds[idx]*100).toFixed(2) + "%", folds[idx] === maxV);
+    tip.hidden = false;
+    tip.style.left = Math.max(0, Math.min(w - tip.offsetWidth, padL + slot * (idx + 0.5) - tip.offsetWidth/2)) + "px";
+  }
+}
+
+function drawHistoryChart(canvas){
+  const t = T();
+  const w = canvas.clientWidth; if(!w) return;
+  const ctx = canvas.getContext("2d"), ratio = devicePixelRatio || 1;
+  canvas.width = w * ratio; canvas.height = 245 * ratio; ctx.scale(ratio, ratio);
+  const series = [current, reference].map(r => r?.history || []);
+  const values = series.flat().map(h => h[metric]);
+  const n = Math.max(...series.map(s => s.length));
+  ctx.fillStyle = "#617185"; ctx.font = "12px Segoe UI, sans-serif";
+  const tip = $("tip"); tip.hidden = true;
+  if(!n){ ctx.fillText(t.noCurve, 24, 112); return; }
+  const low = Math.floor((Math.min(...values) - .01) * 20) / 20;
+  const high = Math.ceil((Math.max(...values) + .01) * 20) / 20;
+  const x = i => 44 + (w - 64) * i / Math.max(1, n - 1);
+  const y = v => 206 - (v - low) / (high - low) * 182;
+  for(let i = 0; i <= 4; i++){
+    const v = low + i * (high - low) / 4;
+    ctx.fillStyle = "#63758a"; ctx.fillText(v.toFixed(2), 0, y(v) + 4);
+    ctx.fillStyle = "#e7ecf1"; ctx.fillRect(44, y(v), w - 60, 1);
+  }
+  ctx.fillStyle = "#63758a"; ctx.textAlign = "center";
+  const step = Math.ceil(n / Math.max(2, Math.floor((w - 64) / 34)));
+  for(let i = 0; i < n; i += step) ctx.fillText(i + 1, x(i), 230);
+  for(const idx of [1, 0]){
+    const rows = series[idx]; if(!rows.length) continue;
+    ctx.beginPath(); rows.forEach((h, i) => ctx.lineTo(x(i), y(h[metric])));
+    ctx.lineWidth = 2.5; ctx.lineJoin = "round";
+    ctx.strokeStyle = idx ? "#8363de" : "#009681";
+    ctx.setLineDash(idx ? [6,4] : []); ctx.stroke(); ctx.setLineDash([]);
+  }
+  if(hover === null) return;
+  const i = Math.min(n - 1, Math.max(0, Math.round((hover - 44) / (w - 64) * (n - 1))));
+  ctx.fillStyle = "#60718588"; ctx.fillRect(x(i), 18, 1, 190);
+  tip.textContent = [t.epochLabel(i+1), t.curWho + "  " + fmt(series[0][i]?.[metric]), reference ? t.refWho + "  " + fmt(series[1][i]?.[metric]) : ""].filter(Boolean).join("\n");
+  tip.hidden = false; tip.style.left = Math.max(0, Math.min(w - tip.offsetWidth, x(i) + 10)) + "px";
+}
+
+function draw(){
+  const t = T();
+  const canvas = $("chart");
+  const isFold = current?.fold_aucs?.length && !(current?.history?.length);
+  $("metric").hidden = isFold;
+  $("chartTitle").textContent = isFold ? t.foldChartTitle : t.histChartTitle;
+  $("chartLegend").hidden = isFold;
+  if(isFold) drawFoldChart(canvas, current.fold_aucs);
+  else drawHistoryChart(canvas);
+}
+
+function compare(){
+  const t = T();
+  const res = current?.results || {};
+  const availableSplits = [];
+  if(res.netsolp) availableSplits.push(["netsolp", t.optNesg]);
+  if(res.custom) availableSplits.push(["custom", t.optCustomTest]);
+  if(res.external && current?.pretrain > 0) availableSplits.push(["external", t.optExternal]);
+  if(!availableSplits.length) availableSplits.push(["netsolp", t.optNesg]);
+
+  const splitSel = $("split");
+  const prevKey = splitSel.value;
+  splitSel.replaceChildren(...availableSplits.map(([v, lbl]) => new Option(lbl, v)));
+  const key = availableSplits.some(([v]) => v === prevKey) ? prevKey : availableSplits[0][0];
+  splitSel.value = key;
+  splitSel.hidden = availableSplits.length <= 1;
+  $("splitBadge").hidden = availableSplits.length > 1;
+  $("splitBadge").textContent = availableSplits[0][1];
+
+  $("splitSource").textContent = key === "custom" ? t.splitCustom(current?.dataset) : key === "external" ? t.splitExt : t.splitNesg;
+  const a = res[key];
+  const usePaperRef = !reference && key !== "custom";
+  const b = usePaperRef ? PAPER_BASELINE[key] : reference?.results?.[key];
+  const refLabel = usePaperRef ? (key === "external" ? t.paperRefExt : t.paperRefNesg) : t.refWho;
+  const count = a?.n ?? b?.n;
+  $("protocol").textContent = count ? t.protocol(count, refLabel) : t.waitingTest;
+  $("comparisons").replaceChildren();
+
+  for(const field of ["auc", "precision", "mcc", "accuracy"]){
+    if(a?.[field] == null && b?.[field] == null) continue;
+    const block = document.createElement("div");
+    block.className = "score";
+    block.innerHTML = '<div class="row"><span></span><span></span></div>';
+    block.querySelector("span").textContent = t.mLabels[field];
+    const delta = block.querySelector("span:last-child");
+    const diff = a?.[field] - b?.[field];
+    if(Number.isFinite(diff)){
+      const isPct = field !== "mcc";
+      const valStr = isPct ? (100 * diff).toFixed(2) + " pp" : fmt(diff);
+      delta.textContent = (diff > 0 ? "+" : "") + valStr;
+      delta.className = diff > 0 ? "up" : diff < 0 ? "down" : "";
+    }else delta.textContent = "—";
+
+    [[a, t.curWho, false], [b, refLabel, true]].forEach(([s, who, isRef]) => {
+      const row = document.createElement("div");
+      row.className = "barline" + (isRef ? " ref" : "");
+      row.innerHTML = `<span class="who" title="${who}">${who}</span><div class="track"><div class="bar"></div></div><span></span>`;
+      const val = s?.[field];
+      const cap = val == null ? "—" : field === "mcc" ? fmt(val) : (100 * val).toFixed(2) + "%";
+      row.querySelector("span:last-child").textContent = cap;
+      row.querySelector(".bar").style.width = Math.max(0, Math.min(100, (val || 0) * 100)) + "%";
+      block.append(row);
+    });
+    $("comparisons").append(block);
+  }
+  $("checkpoint").textContent = usePaperRef
+    ? t.ckptSingle
+    : `${t.curWho}: ${current ? runTitle(current) : "—"} · ${t.refWho}: ${reference ? runTitle(reference) : "—"}`;
+}
+
+function renderTable(){
+  const t = T();
+  const selected = ($("tableRun").value === "reference" && reference) ? reference : current;
+  $("epochs").replaceChildren();
+  const isFold = selected?.fold_aucs?.length && !(selected?.history?.length);
+  if(isFold){
+    $("tableTitle").textContent = t.foldTableTitle;
+    $("tableHead").innerHTML = "<tr>" + t.foldTableHead.map(h => `<th>${h}</th>`).join("") + "</tr>";
+    const maxV = Math.max(...selected.fold_aucs);
+    selected.fold_aucs.forEach((auc, i) => {
+      line("epochs", [
+        `Fold ${i}` + (auc === maxV ? t.bestSuffix : ""),
+        "Bi-Mamba + SE-Gating + ESM-2 650M + PP",
+        (auc * 100).toFixed(2) + "%",
+        `fold${i}.pt (4.0 MB)`
+      ], auc === maxV);
+    });
+    return;
+  }
+  $("tableTitle").textContent = t.histTableTitle;
+  $("tableHead").innerHTML = "<tr>" + t.histTableHead.map(h => `<th>${h}</th>`).join("") + "</tr>";
+  for(const h of [...(selected?.history || [])].reverse()){
+    const hi = selected.best?.epoch === h.epoch;
+    line("epochs", [h.epoch + (hi ? t.bestSuffix : ""), h.pretrain ? t.stagePre : t.stageTrain, fmt(h.loss),
+      pct(h.auc), fmt(h.mcc), pct(h.accuracy), fmt(h.threshold), h.seconds.toFixed(1)+" s"], hi);
+  }
+}
+
+function modelScores(){
+  const t = T();
+  const r = data?.runs?.find(x => x.id === $("model").value);
+  const nesg = r?.results?.netsolp;
+  $("modelScores").textContent = r ? t.predSub(archLabel(r.architecture)) : "";
+  $("predictKpis").innerHTML = nesg ? [
+    [t.miniKpis[0], pct(nesg.auc)],
+    [t.miniKpis[1], pct(nesg.precision)],
+    [t.miniKpis[2], fmt(nesg.mcc)],
+    [t.miniKpis[3], fmt(nesg.threshold)]
+  ].map(([k,v]) => `<div class="mini-kpi"><small>${k}</small><strong>${v}</strong></div>`).join("") : "";
+}
+
+function renderPredictionTable(){
+  const t = T();
+  const run = data?.runs?.find(r => r.id === prediction.model);
+  $("summary").textContent = t.predSummary(archLabel(run?.architecture), fmt(prediction.threshold), prediction.results.length);
+  $("predictions").replaceChildren();
+  for(const r of prediction.results){
+    line("predictions", [r.name, r.length, (r.score*100).toFixed(2)+"%", r.label ? t.soluble : t.insoluble]);
+  }
+}
+
+function render(preferred){
+  if(!data) return;
+  const t = T();
+  const runs = data.runs;
+  const prev = current;
+  current = choose("run", runs, preferred || $("run").value || "solubat_mamba_esm650");
+  const other = $("reference").value;
+  reference = runs.length > 1 ? choose("reference", runs.filter(r => r !== current), preferred || other === current?.id ? prev?.id : other) : null;
+
+  $("switchBar").hidden = runs.length <= 1;
+  $("tableRun").hidden = runs.length <= 1;
+
+  const completed = runs.filter(r => r.status === "completed" && r.available !== false);
+  const defModel = completed.find(r => r.id === "solubat_mamba_esm650")?.id || completed[0]?.id;
+  choose("model", completed, $("model").value || defModel);
+  modelScores();
+
+  activeRun = runs.find(r => ["training","starting","evaluating"].includes(r.status));
+  $("stateA").textContent = t.states[current?.status] || "—";
+  if(reference) $("stateB").textContent = t.states[reference.status] || "—";
+  $("swap").disabled = !reference;
+  $("device").textContent = data.device;
+  $("exit").hidden = !data.shutdown;
+  $("start").disabled = $("newRun").disabled = pending || !!activeRun;
+  $("submit").disabled = !$("model").value || pending;
+  $("live").hidden = !activeRun && !current?.error;
+  $("stop").hidden = !activeRun || activeRun.status === "evaluating";
+  $("stop").disabled = pending;
+
+  const percent = Math.round((activeRun?.progress || 0) * 100);
+  $("status").textContent = activeRun ? `${runTitle(activeRun)} · ${t.states[activeRun.status]} ${percent}%` : current?.error || "";
+  $("progress").style.width = percent + "%";
+
+  renderHero(current);
+  draw();
+  compare();
+  renderTable();
+}
+
+async function refresh(preferred){
+  const ticket = ++version;
+  try{
+    const res = await api("runs");
+    if(ticket !== version) return;
+    const changed = JSON.stringify(data?.runs) !== JSON.stringify(res.runs);
+    data = res;
+    if(changed || preferred || $("device").classList.contains("off")) render(preferred);
+    $("device").classList.remove("off");
+    lastSyncTime = new Date().toLocaleTimeString(lang === "zh" ? "zh-CN" : "en-US", {hour12:false});
+    $("sync").textContent = T().syncedAt(lastSyncTime);
+  }catch(e){
+    $("device").classList.add("off"); $("device").textContent = T().disconnected;
+    $("sync").textContent = T().syncPaused;
+  }
+}
+
+$("newRun").onclick = () => { $("configError").textContent = ""; $("config").showModal(); };
+$("close").onclick = () => $("config").close();
+$("swap").onclick = () => render(reference?.id);
+for(const id of ["run","reference","split","tableRun"]) $(id).onchange = () => render();
+for(const btn of $("metric").children) btn.onclick = () => {
+  metric = btn.dataset.key;
+  for(const b of $("metric").children) b.setAttribute("aria-pressed", b === btn);
+  draw();
+};
+$("chart").onpointermove = e => { hover = e.offsetX; draw(); };
+$("chart").onpointerleave = () => { hover = null; draw(); };
+window.onresize = draw;
+
+async function submit(fn){
+  pending = true; render(); $("error").textContent = "";
+  try{ await fn(); }catch(e){ showError(e); }
+  finally{ pending = false; render(); }
+}
+$("architecture").onchange = () => {
+  const hyb = $("architecture").value === "solubat_hybrid";
+  const f = $("train").elements;
+  f.epochs.value = hyb ? 18 : 15;
+  f.batch.max = 128;
+  f.batch.value = hyb ? 64 : 128;
+  f.lr.value = hyb ? 0.0006 : 0.001;
+};
+let customCsvText = "", customFileName = "";
+$("dataPlan").onchange = () => {
+  $("customBox").hidden = $("dataPlan").value !== "custom";
+};
+$("dlTemplate").onclick = () => {
+  const sample = [
+    "id,sequence,label,split",
+    "P001,MKTAYIAKQRQISFVKSHFSRQLEERLGLIEVQAPILSRVGDGTQDNLSGAEKAVQVKVKALPDAQFEVVHSLAKWKRQQIAAALE,1,train",
+    "P002,MVLSPADKTNVKAAWGKVGAHAGEYGAEALERMFLSFPTTKTYFPHFDLSHGSAQVKGHGKKVADALTNAVAHVDDMPNALSALSD,0,train",
+    "P003,GLSDGEWQLVLNVWGKVEADIPGHGQEVLIRLFKGHPETLEKFDKFKHLKSEDEMKASEDLKKHGATVLTALGGILKKKGHHEAEI,1,val",
+    "P004,MNIFEMLRIDEGLRLKIYKDTEGYYTIGIGHLLTKSPSLNAAKSELDKAIGRNTNGVITKDEAEKLFNQDVDAAVRGILRNAKLKP,0,test"
+  ].join("\r\n");
+  const blob = new Blob([sample], {type:"text/csv;charset=utf-8"});
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(blob);
+  link.download = "solubat-dataset-template.csv";
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+};
+$("datasetFile").onchange = async e => {
+  const file = e.target.files?.[0];
+  customCsvText = ""; customFileName = "";
+  $("customStatus").textContent = "";
+  if(!file) return;
+  customCsvText = await file.text();
+  customFileName = file.name;
+  const lines = customCsvText.replace(/^\uFEFF/, "").trim().split(/\r?\n/);
+  if(lines.length > 1){
+    const sep = lines[0].includes("\t") && !lines[0].includes(",") ? "\t" : ",";
+    const cols = lines[0].split(sep).map(s => s.trim().toLowerCase());
+    const li = cols.findIndex(c => ["label","solubility","target","y","class"].includes(c));
+    let pos = 0, neg = 0;
+    for(let i = 1; i < lines.length; i++){
+      const v = lines[i].split(sep)[li]?.trim();
+      if(v === "1" || v === "1.0") pos++; else if(v === "0" || v === "0.0") neg++;
+    }
+    $("customStatus").textContent = T().customLoaded(file.name, lines.length - 1, pos, neg);
+  }
+};
+$("train").onsubmit = e => {
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  const plan = fd.get("pretrain");
+  const params = {
+    architecture: fd.get("architecture"),
+    pretrain: plan === "custom" ? 0 : Number(plan),
+    epochs: Number(fd.get("epochs")),
+    batch: Number(fd.get("batch")),
+    lr: Number(fd.get("lr")),
+    seed: Number(fd.get("seed"))
+  };
+  if(plan === "custom"){
+    if(!customCsvText){ $("configError").textContent = T().customNeedFile; return; }
+    params.dataset_csv = customCsvText;
+    params.dataset_name = customFileName;
+  }
+  submit(async () => { const run = await api("train", params); $("config").close(); await refresh(run.id); });
+};
+$("stop").onclick = () => submit(async () => { await api("stop", {id: activeRun.id}); await refresh(); });
+$("sequence").oninput = () => { $("output").hidden = true; };
+$("importSeqBtn").onclick = () => $("seqFile").click();
+$("sampleSeqBtn").onclick = () => {
+  $("sequence").value = [
+    ">Example_Soluble_1",
+    "MKTAYIAKQRQISFVKSHFSRQLEERLGLIEVQAPILSRVGDGTQDNLSGAEKAVQVKVKALPDAQFEVVHSLAKWKRQQIAAALE",
+    ">Example_Protein_2",
+    "MVLSPADKTNVKAAWGKVGAHAGEYGAEALERMFLSFPTTKTYFPHFDLSHGSAQVKGHGKKVADALTNAVAHVDDMPNALSALSD"
+  ].join("\n");
+  $("seqFileStatus").textContent = "";
+  $("output").hidden = true;
+};
+$("seqFile").onchange = async e => {
+  const file = e.target.files?.[0];
+  e.target.value = "";
+  $("seqFileStatus").textContent = "";
+  if(!file) return;
+  const raw = (await file.text()).replace(/^\uFEFF/, "").trim();
+  if(!raw){ showError(Error(T().seqFileEmpty)); return; }
+  const lower = file.name.toLowerCase();
+  let fasta = raw, count = 0;
+  if(lower.endsWith(".csv") || lower.endsWith(".tsv")){
+    const lines = raw.split(/\r?\n/).filter(l => l.trim());
+    const sep = lower.endsWith(".tsv") || (lines[0].includes("\t") && !lines[0].includes(",")) ? "\t" : ",";
+    const cols = lines[0].split(sep).map(s => s.trim().replace(/^"|"$/g, "").toLowerCase());
+    const si = cols.findIndex(c => ["sequence","seq","protein","aa_seq"].includes(c));
+    const ii = cols.findIndex(c => ["id","name","protein_id"].includes(c));
+    if(si === -1){ showError(Error("CSV/TSV must contain a 'sequence' column")); return; }
+    const out = [];
+    for(let i = 1; i < lines.length; i++){
+      const parts = lines[i].split(sep).map(s => s.trim().replace(/^"|"$/g, ""));
+      const seq = (parts[si] || "").replace(/\s+/g, "").toUpperCase();
+      if(!seq) continue;
+      const name = (ii >= 0 && parts[ii]) ? parts[ii] : `Sequence_${out.length/2 + 1}`;
+      out.push(">" + name, seq);
+      count++;
+    }
+    fasta = out.join("\n");
+  }else{
+    const lines = raw.split(/\r?\n/).filter(l => l.trim());
+    count = lines.some(l => l.trim().startsWith(">")) ? lines.filter(l => l.trim().startsWith(">")).length : 1;
+  }
+  if(!count){ showError(Error(T().seqFileEmpty)); return; }
+  $("sequence").value = fasta;
+  $("seqFileStatus").textContent = T().seqFileLoaded(file.name, count);
+  $("output").hidden = true;
+  $("error").textContent = "";
+};
+$("model").onchange = () => { $("output").hidden = true; modelScores(); };
+$("predict").onsubmit = e => {
+  e.preventDefault();
+  const id = $("model").value, text = $("sequence").value;
+  $("output").hidden = true;
+  submit(async () => {
+    prediction = await api("predict", {id, text});
+    if(id !== $("model").value || text !== $("sequence").value) return;
+    renderPredictionTable();
+    $("output").hidden = false;
+  });
+};
+$("download").onclick = () => {
+  const quote = s => '"' + s.replace(/^([=+@-])/, "'$1").replaceAll('"', '""') + '"';
+  const rows = prediction.results.map(r => [quote(r.name), r.length, r.score, r.label, prediction.threshold, prediction.model].join(","));
+  const blob = new Blob(["\uFEFFname,length,score,label,threshold,model\r\n" + rows.join("\r\n")], {type:"text/csv"});
+  const link = document.createElement("a"); link.href = URL.createObjectURL(blob);
+  link.download = "solubat-" + prediction.model + ".csv"; link.click(); setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+};
+
+applyStaticLang();
+refresh();
+const timer = setInterval(refresh, 2500);
+$("exit").onclick = async () => {
+  if(!confirm(T().confirmExit)) return;
+  try{
+    await api("shutdown", {}); clearInterval(timer);
+    $("device").textContent = T().disconnected;
+    document.querySelector("main").textContent = T().shutDownMsg;
+    $("exit").disabled = true;
+  }catch(e){ showError(e); }
+};
+</script>
+</html>

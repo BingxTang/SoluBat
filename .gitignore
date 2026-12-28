@@ -1,0 +1,8 @@
+__pycache__/
+*.py[cod]
+*.log
+*.tmp
+.DS_Store
+.venv/
+runs/esm2_*/
+runs/studio.log
