@@ -42,6 +42,8 @@
 
 ### 1. Local Web Workbench (Recommended)
 
+![SoluBat Workbench](assets/workbench.png)
+
 Launch directly — the script auto-detects your environment and installs `requirements.txt` if needed:
 
 - **Windows**: double-click `Start-SoluBat.cmd`

@@ -42,6 +42,8 @@
 
 ### 1. 本地网页工作台（推荐）
 
+![SoluBat 本地工作台](assets/workbench.png)
+
 直接启动即可——脚本会自动检测环境并按需安装 `requirements.txt`：
 
 - **Windows**：双击 `Start-SoluBat.cmd`
