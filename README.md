@@ -58,7 +58,15 @@ In the browser (`http://127.0.0.1:8765`):
 - **Overview**: inspect 5-fold validation performance, benchmark comparisons, and start new training runs.
 - **Sequence Prediction**: paste FASTA sequences or click **Import File** (`.fasta`, `.fa`, `.csv`, `.tsv`), run prediction, and download CSV results.
 
-### 2. Custom Dataset Training
+### 2. Sequence Solubility Prediction
+
+![Sequence Prediction Demo](assets/sequence-prediction.gif)
+
+1. Switch to the **Sequence Prediction** tab and choose a model (defaults to **SoluBat Hybrid · 5-Fold Ensemble**).
+2. Paste sequences in FASTA format, click **Load Example**, or click **Import File** to upload `.fasta` / `.fa` / `.csv` / `.tsv` (up to 256 sequences per batch, max 2,000 residues each; CSV/TSV requires a `sequence` column).
+3. Click **Run Prediction** to view solubility probabilities and binary classes, then click **Download CSV** to export.
+
+### 3. Custom Dataset Training
 
 ![Custom Dataset Training Demo](assets/custom-training.gif)
 
@@ -74,7 +82,7 @@ P003,GLSDGEWQLVLNVWGKVEADIP,1,test
 - Required columns: `sequence` (1–2,000 aa) and `label` (`1` = soluble, `0` = insoluble).
 - Optional columns: `id` and `split` (`train` / `val` / `test`; auto 80/10/10 stratified split if omitted).
 
-### 3. Command-Line Training (Optional)
+### 4. Command-Line Training (Optional)
 
 ```shell
 # Train SoluBat Hybrid on a custom CSV dataset
