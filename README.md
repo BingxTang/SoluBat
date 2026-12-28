@@ -26,10 +26,12 @@
 ### Benchmark (NetSolP / NESG, 1,322 Sequences)
 
 | Model | ROC-AUC | Precision | MCC | Accuracy |
-|---|---:|---:|---:|---:|
-| **SoluBat Hybrid (5-Fold)** | **0.7809** (Peak **0.8237**) | **0.8013** | **0.4023** (`0.4138` @ 0.50) | 0.7126 (`0.7345` @ 0.50) |
-| NetSolP (Paper baseline) | 0.72 ± 0.02 | 0.75 ± 0.03 | 0.29 ± 0.02 | 0.71 ± 0.06 |
-| ProtT5-P (Paper baseline) | 0.73 ± 0.06 | 0.76 ± 0.03 | 0.32 ± 0.04 | 0.70 ± 0.02 |
+| :--- | :---: | :---: | :---: | :---: |
+| **SoluBat Hybrid (5-Fold)** | **0.7809** | **0.8013** | **0.4023** | **0.7126** |
+| NetSolP | 0.72 ± 0.02 | 0.75 ± 0.03 | 0.29 ± 0.02 | 0.71 ± 0.06 |
+| ProtT5-P | 0.73 ± 0.06 | 0.76 ± 0.03 | 0.32 ± 0.04 | 0.70 ± 0.02 |
+
+*Peak single-fold validation ROC-AUC reaches **0.8237** (Fold 0). At threshold 0.50, MCC reaches **0.4138** and Accuracy reaches **0.7345**. Baseline metrics are from Table 3 of the paper.*
 
 ### Quick Start
 
